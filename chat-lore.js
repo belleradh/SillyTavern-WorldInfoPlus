@@ -309,7 +309,15 @@ export function cleanupBlankGlobalWorldInfoSelection() {
     const globalSelect = $('#world_info');
     if (!globalSelect || !globalSelect.length) return;
 
-    const cleaned = normalizeWorldInfoValueList(globalSelect.val());
+    const rawVal = globalSelect.val();
+    const cleaned = normalizeWorldInfoValueList(rawVal);
+    const rawArr = Array.isArray(rawVal) ? rawVal.map(String) : (rawVal ? [String(rawVal)] : []);
+
+    // Only rewrite + trigger when normalization actually dropped something.
+    // The stock #world_info change handler persists settings, so a no-op
+    // trigger costs a full settings save on every page load (APP_READY).
+    const changed = rawArr.length !== cleaned.length || cleaned.some(v => !rawArr.includes(v));
+    if (!changed) return;
 
     // @ts-ignore
     globalSelect.val(cleaned).trigger('change');
@@ -614,8 +622,15 @@ export function syncChatLorebooks() {
     });
 
 
+    const before = normalizeWorldInfoValueList(rawVal);
+    const selectionChanged = before.length !== currentActive.length || currentActive.some(v => !before.includes(v));
+
     // @ts-ignore
-    globalSelect.val(currentActive).trigger('change');
+    globalSelect.val(currentActive);
+    if (selectionChanged) {
+        // @ts-ignore
+        globalSelect.trigger('change');
+    }
     scheduleHideChatLoreFromGlobalUI();
 
     debouncedRenderFolders();

@@ -183,6 +183,7 @@ export function renderFolders() {
 
         if (settings.masterOpen !== false) masterDetails.open = true;
         masterDetails.addEventListener('toggle', () => {
+            if (settings.masterOpen === masterDetails.open) return; // programmatic echo
             settings.masterOpen = masterDetails.open;
             saveSettingsDebounced();
         });
@@ -301,6 +302,7 @@ export function renderFolders() {
 
         if (settings.folderState[folderName]) details.open = true;
         details.addEventListener('toggle', () => {
+            if (settings.folderState[folderName] === details.open) return; // programmatic echo
             settings.folderState[folderName] = details.open;
             saveSettingsDebounced();
         });

@@ -155,8 +155,15 @@ export function injectUIDTools() {
 // ==========================================
 
 export function setupInlineUIDObserver() {
-    const observer = new MutationObserver(() => {
-        document.querySelectorAll('[data-i18n="Title/Memo"]').forEach(titleMemoHeader => {
+    const worldSelect = document.getElementById('world_editor_select');
+    const worldInfoPanel = worldSelect ? (worldSelect.closest('.inline-drawer, .right_menu_block') || document.body) : document.body;
+
+    let scanScheduled = false;
+
+    const runScan = () => {
+        scanScheduled = false;
+
+        worldInfoPanel.querySelectorAll('[data-i18n="Title/Memo"]').forEach(titleMemoHeader => {
             if (titleMemoHeader.parentNode && !titleMemoHeader.parentNode.querySelector('.show-uid-global-toggle')) {
 
                 // Makes the parent container relative to absolutely position the checkbox
@@ -203,15 +210,19 @@ export function setupInlineUIDObserver() {
 
         // Injects the inline UID buttons into the individual entries
         // @ts-ignore
-        $('.world_entry').each((/** @type {number} */ _, /** @type {HTMLElement} */ entryDiv) => {
+        $('.world_entry', worldInfoPanel).each((/** @type {number} */ _, /** @type {HTMLElement} */ entryDiv) => {
             if (!entryDiv.querySelector('.inline-uid-edit-btn')) {
                 injectInlineButton(entryDiv);
             }
         });
+    };
+
+    const observer = new MutationObserver(() => {
+        if (scanScheduled) return;
+        scanScheduled = true;
+        setTimeout(runScan, 100);
     });
 
-    const worldSelect = document.getElementById('world_editor_select');
-    const worldInfoPanel = worldSelect ? (worldSelect.closest('.inline-drawer, .right_menu_block') || document.body) : document.body;
     observer.observe(worldInfoPanel, { childList: true, subtree: true });
 }
 
