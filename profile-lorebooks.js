@@ -5,7 +5,14 @@ const MODULE_NAME = 'world-info-plus';
 
 /** @type {any} */
 const settingsMap = extensionSettings;
-const settings = settingsMap[MODULE_NAME];
+const settings = settingsMap[MODULE_NAME] ||= {
+    folders: {},
+    folderState: {},
+    masterOpen: true,
+    profileLorebooks: {},
+    chatLorebooks: {},
+    bookSortOrders: {},
+};
 
 // ==========================================
 // GLOBAL TOOLBAR (PROFILE LINK)

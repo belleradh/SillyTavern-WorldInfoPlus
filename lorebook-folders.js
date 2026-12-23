@@ -7,7 +7,14 @@ const MODULE_NAME = 'world-info-plus';
 
 /** @type {any} */
 const settingsMap = extensionSettings;
-const settings = settingsMap[MODULE_NAME];
+const settings = settingsMap[MODULE_NAME] ||= {
+    folders: {},
+    folderState: {},
+    masterOpen: true,
+    profileLorebooks: {},
+    chatLorebooks: {},
+    bookSortOrders: {},
+};
 
 // Bulk Selection Mode
 let isSelectionMode = false;
@@ -864,6 +871,9 @@ export function renderFolders() {
                     Object.keys(settings.profileLorebooks).forEach(p => {
                         settings.profileLorebooks[p] = settings.profileLorebooks[p].filter(/** @param {string} b */ b => b !== name);
                     });
+                }
+                if (settings.bookSortOrders) {
+                    delete settings.bookSortOrders[name];
                 }
 
                 try {

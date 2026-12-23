@@ -15,22 +15,13 @@ const MODULE_NAME = 'world-info-plus';
 
 /** @type {any} */
 const settingsMap = extensionSettings;
-
-if (!settingsMap[MODULE_NAME]) {
-    settingsMap[MODULE_NAME] = {
-        folders: {},
-        folderState: {},
-        masterOpen: true,
-        profileLorebooks: {}
-    };
-}
-
 const settings = settingsMap[MODULE_NAME];
 
 // Ensure the mapping object exists for users upgrading from older script versions
 if (!settings.profileLorebooks) settings.profileLorebooks = {};
 if (settings.showUIDs === undefined) settings.showUIDs = true;
 if (!settings.chatLorebooks) settings.chatLorebooks = {};
+if (!settings.bookSortOrders) settings.bookSortOrders = {};
 
 // ==========================================
 // EVENT LISTENERS & INITIALIZATION

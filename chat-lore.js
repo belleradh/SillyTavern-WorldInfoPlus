@@ -7,7 +7,14 @@ const MODULE_NAME = 'world-info-plus';
 
 /** @type {any} */
 const settingsMap = extensionSettings;
-const settings = settingsMap[MODULE_NAME];
+const settings = settingsMap[MODULE_NAME] ||= {
+    folders: {},
+    folderState: {},
+    masterOpen: true,
+    profileLorebooks: {},
+    chatLorebooks: {},
+    bookSortOrders: {},
+};
 
 // ==========================================
 // 1. MULTI CHAT LORE
