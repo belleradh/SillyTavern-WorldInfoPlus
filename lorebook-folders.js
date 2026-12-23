@@ -46,6 +46,73 @@ function updateBulkBar() {
 /** @type {Array<{value: string, text: string}>} */
 let lastAvailableBooks = [];
 
+/**
+ * Re-keys every book mapping when the dropdown shows exactly one book gone
+ * and another in its place (a rename). Runs synchronously on book change.
+ * @param {Array<{value: string, text: string}>} [books] Pre-built book list; read from the dropdown when omitted
+ */
+export function detectBookRenames(books) {
+    /** @type {Array<{value: string, text: string}>} */
+    let availableBooks;
+
+    if (books) {
+        availableBooks = books;
+    } else {
+        const worldSelect = /** @type {HTMLSelectElement | null} */ (document.getElementById('world_editor_select'));
+        if (!worldSelect) return;
+        availableBooks = Array.from(worldSelect.options)
+            .filter(opt => opt.value !== '')
+            .map(opt => ({ value: opt.value, text: opt.text }));
+    }
+
+    if (lastAvailableBooks.length > 0 && lastAvailableBooks.length === availableBooks.length) {
+        const missingBooks = lastAvailableBooks.filter(oldBook => !availableBooks.find(b => b.text === oldBook.text));
+        const newBooks = availableBooks.filter(newBook => !lastAvailableBooks.find(b => b.text === newBook.text));
+
+        if (missingBooks.length === 1 && newBooks.length === 1) {
+            const oldName = missingBooks[0].text;
+            const newName = newBooks[0].text;
+            const oldVal = missingBooks[0].value;
+            const newVal = newBooks[0].value;
+
+            // Preserves Custom Folder Mapping
+            for (const folderName in settings.folders) {
+                const index = settings.folders[folderName].indexOf(oldName);
+                if (index !== -1) {
+                    settings.folders[folderName][index] = newName;
+                    break;
+                }
+            }
+
+            // Preserves Connection Profile Mapping
+            for (const profile in settings.profileLorebooks) {
+                const pIndex = settings.profileLorebooks[profile].indexOf(oldVal);
+                if (pIndex !== -1) {
+                    settings.profileLorebooks[profile][pIndex] = newVal;
+                }
+            }
+
+            // Preserves Multi Chat Lore Mapping
+            for (const cId in settings.chatLorebooks) {
+                const cIndex = settings.chatLorebooks[cId].indexOf(oldName);
+                if (cIndex !== -1) {
+                    settings.chatLorebooks[cId][cIndex] = newName;
+                }
+            }
+
+            // Preserves Sticky Sort Mapping
+            if (settings.bookSortOrders && settings.bookSortOrders[oldName] !== undefined) {
+                settings.bookSortOrders[newName] = settings.bookSortOrders[oldName];
+                delete settings.bookSortOrders[oldName];
+            }
+
+            saveSettingsDebounced();
+        }
+    }
+
+    lastAvailableBooks = availableBooks;
+}
+
 // Performance Debouncer for folder rendering
 /** @type {ReturnType<typeof setTimeout> | undefined} */
 let folderRenderDebounce;
@@ -255,45 +322,9 @@ export function renderFolders() {
     const availableBooks = Array.from(worldSelect.options)
         .filter(opt => opt.value !== '')
         .map(opt => ({ value: opt.value, text: opt.text }));
-
-    // --- AUTO-RENAME DETECTION ALGORITHM ---
-    if (lastAvailableBooks.length > 0 && lastAvailableBooks.length === availableBooks.length) {
-        const missingBooks = lastAvailableBooks.filter(oldBook => !availableBooks.find(b => b.text === oldBook.text));
-        const newBooks = availableBooks.filter(newBook => !lastAvailableBooks.find(b => b.text === newBook.text));
-
-        if (missingBooks.length === 1 && newBooks.length === 1) {
-            const oldName = missingBooks[0].text;
-            const newName = newBooks[0].text;
-            const oldVal = missingBooks[0].value;
-            const newVal = newBooks[0].value;
-
-            // Preserves Custom Folder Mapping
-            for (const folderName in settings.folders) {
-                const index = settings.folders[folderName].indexOf(oldName);
-                if (index !== -1) {
-                    settings.folders[folderName][index] = newName;
-                    break;
-                }
-            }
-
-            // Preserves Connection Profile Mapping
-            for (const profile in settings.profileLorebooks) {
-                const pIndex = settings.profileLorebooks[profile].indexOf(oldVal);
-                if (pIndex !== -1) {
-                    settings.profileLorebooks[profile][pIndex] = newVal;
-                }
-            }
-            // Preserves Multi Chat Lore Mapping
-            for (const cId in settings.chatLorebooks) {
-                const cIndex = settings.chatLorebooks[cId].indexOf(oldName);
-                if (cIndex !== -1) {
-                    settings.chatLorebooks[cId][cIndex] = newName;
-                }
-            }
-            saveSettingsDebounced();
-        }
-    }
-    lastAvailableBooks = availableBooks;
+        
+    // Rename detection: re-keys folders, profiles, chat lore, and sticky sorts
+    detectBookRenames(availableBooks);
 
     const assignedLorebooks = new Set();
 

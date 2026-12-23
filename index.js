@@ -9,6 +9,8 @@ import { debouncedRenderFolders, syncFolderHighlighting, renderFolders, injectMo
 
 import { injectProfileLinkButton, updateProfileInfoDisplay } from './profile-lorebooks.js';
 
+import { initStickySort } from './sticky-sort.js';
+
 
 const { extensionSettings, saveSettingsDebounced, eventSource, event_types } = SillyTavern.getContext();
 const MODULE_NAME = 'world-info-plus';
@@ -112,6 +114,7 @@ eventSource.on(event_types.APP_READY, () => {
     injectProfileLinkButton();
     injectMoveToFolderButton();
     setupInlineUIDObserver();
+    initStickySort();
 
     // Restricts the Connection Profile observer strictly to the API panel
     const profileSelect = document.getElementById('connection_profiles');
