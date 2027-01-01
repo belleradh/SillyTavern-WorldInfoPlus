@@ -7,8 +7,6 @@ import { injectUIDTools, setupInlineUIDObserver } from './uid-editor.js';
 
 import { debouncedRenderFolders, syncFolderHighlighting, renderFolders, injectMoveToFolderButton } from './lorebook-folders.js';
 
-// import { injectProfileLinkButton, updateProfileInfoDisplay } from './profile-lorebooks.js';
-
 import { initStickySort } from './sticky-sort.js';
 
 
@@ -111,15 +109,9 @@ eventSource.on(event_types.APP_READY, () => {
     }
 
     injectUIDTools();
-    //injectProfileLinkButton();
     injectMoveToFolderButton();
     setupInlineUIDObserver();
     initStickySort();
-
-    // Restricts the Connection Profile observer strictly to the API panel
-    // const profileSelect = document.getElementById('connection_profiles');
-    // const apiPanel = profileSelect ? (profileSelect.closest('.inline-drawer, .right_menu_block') || document.body) : document.body;
-    // profileObserver.observe(apiPanel, { childList: true, subtree: true, characterData: true });
 
     renderChatLoreField();
     cleanupBlankGlobalWorldInfoSelection();
@@ -135,69 +127,6 @@ eventSource.on(event_types.APP_READY, () => {
     }
 
 });
-
-// Automatically switches active Lorebooks when a Connection Profile is selected
-// document.addEventListener('change', (e) => {
-//     const target = /** @type {HTMLSelectElement} */ (e.target);
-
-//     if (target && target.id === 'connection_profiles') {
-//         const profileName = target.value;
-//         if (!profileName) return;
-
-//         const linkedBooks = (settings.profileLorebooks && settings.profileLorebooks[profileName]) || [];
-
-//         // 1. Gather a list of ALL lorebooks that are bound to ANY profile
-//         const allManagedBooks = new Set();
-//         for (const p in settings.profileLorebooks) {
-//             settings.profileLorebooks[p].forEach(/** @param {string} id */ id => allManagedBooks.add(id));
-//         }
-
-//         // @ts-ignore
-//         const globalSelect = $('#world_info');
-//         const rawVal = globalSelect.val();
-//         /** @type {string[]} */
-//         const previousActive = normalizeWorldInfoValueList(rawVal);
-
-//         // 2. Remove ONLY the books that are managed by profiles (clearing previous profile state)
-//         const currentActive = previousActive.filter(/** @param {string} id */ id => !allManagedBooks.has(id));
-//         const removedCount = previousActive.length - currentActive.length;
-
-//         // 3. Add the books mapped to THIS profile, counting only true additions
-//         let addedCount = 0;
-//         linkedBooks.forEach(/** @param {string} id */ id => {
-//             if (!currentActive.includes(id)) {
-//                 currentActive.push(id);
-//                 addedCount++;
-//             }
-//         });
-
-//         updateProfileInfoDisplay();
-
-//         if (removedCount === 0 && addedCount === 0) return;
-
-//         // @ts-ignore - Update ST's backend dropdown
-//         globalSelect.val(normalizeWorldInfoValueList(currentActive)).trigger('change');
-//         scheduleHideChatLoreFromGlobalUI();
-
-//         debouncedRenderFolders();
-
-//         if (addedCount > 0) {
-//             // @ts-ignore
-//             toastr.info(`Loaded ${addedCount} lorebook(s) mapped to Connection Profile: "${profileName}"`, 'Lorebooks Synced');
-//         } else {
-//             // @ts-ignore
-//             toastr.info(`Cleared ${removedCount} profile-managed lorebook(s) for Connection Profile: "${profileName}"`, 'Lorebooks Cleared');
-//         }
-//     }
-// });
-
-// Watches the DOM to inject the Lorebook display into the Connection Profile summary box
-/** @type {ReturnType<typeof setTimeout> | undefined} */
-// let profileInfoDebounce;
-// const profileObserver = new MutationObserver(() => {
-//     clearTimeout(profileInfoDebounce);
-//     profileInfoDebounce = setTimeout(updateProfileInfoDisplay, 50); // Debounce for performance
-// });
 
 // Watches the Character Management menu to safely hijack the native button
 const charMenuObserver = new MutationObserver(() => {
