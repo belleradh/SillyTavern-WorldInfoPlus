@@ -1,8 +1,11 @@
 # WorldInfoPlus
 **WorldInfoPlus** is an extension designed to add quality-of-life changes to SillyTavern's World Info feature. There are a number of pain points for lorebook creators and casual users alike - this extension aims to rectify some of them.
+
+This fork simply removes connection profile linking for compatibility with tauritavern. I know there's another fork that fixes and keeps the feature, but it doesn't have the new pin lorebook sorting feature.
+
 ## Installation
 1) Navigate to your SillyTavern extensions menu and click "Install extension".
-2) Paste this URL into the URL field: `https://github.com/Phiarlan/SillyTavern-WorldInfoPlus/`
+2) Paste this URL into the URL field: `https://github.com/belleradh/SillyTavern-WorldInfoPlus/`
 3) Click either of the install buttons.
 ## Features
 ### Lorebook Folders
