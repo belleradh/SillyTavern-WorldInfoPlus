@@ -4,7 +4,7 @@
     "optional": [],
     "js": "index.js",
     "css": "style.css",
-    "author": "Siberys (@Phiarlan)",
+    "author": "Siberys (@Phiarlan)|belleradh",
     "version": "1.0.0",
     "description": "Enhances SillyTavern world info features with lorebook folders, UID editing, and more."
 }
